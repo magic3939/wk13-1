@@ -1,0 +1,1685 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Little Pronunciation Studio</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+:root {
+  --purple: #8975cf;
+  --pink: #ed8fa9;
+  --mint: #64bba6;
+  --yellow: #ffd76b;
+  --ink: #49415e;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: "Comic Sans MS", "Trebuchet MS", sans-serif;
+  color: var(--ink);
+  background: linear-gradient(135deg, #fce7ef, #eee8ff, #e0f7ef);
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+  border: none;
+  transition: transform .15s, opacity .15s;
+  touch-action: manipulation;
+}
+
+button:hover:not(:disabled) {
+  transform: translateY(-2px);
+}
+
+button:active:not(:disabled) {
+  transform: scale(.97);
+}
+
+button:disabled {
+  opacity: .4;
+  cursor: not-allowed;
+}
+
+button:focus-visible {
+  outline: 4px solid #ffc94e;
+  outline-offset: 3px;
+}
+
+.app {
+  max-width: 900px;
+  margin: auto;
+  padding: 22px;
+}
+
+header {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+header h1 {
+  color: #7961be;
+  font-size: clamp(25px, 5vw, 38px);
+  margin: 8px 0;
+}
+
+header p {
+  margin: 8px;
+  font-size: 19px;
+}
+
+.progress-info {
+  display: flex;
+  justify-content: space-between;
+  font-size: 18px;
+  font-weight: bold;
+  margin-bottom: 10px;
+}
+
+.progress-track {
+  height: 17px;
+  border-radius: 20px;
+  background: #ffffffb0;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #f5b4ce, #a48be7);
+  border-radius: 20px;
+  transition: width .4s;
+}
+
+.word-menu {
+  display: grid;
+  grid-template-columns: repeat(9, 1fr);
+  gap: 8px;
+  margin: 18px 0;
+}
+
+.word-dot {
+  background: white;
+  border: 3px solid transparent;
+  border-radius: 17px;
+  min-height: 55px;
+  font-size: 25px;
+  padding: 8px 2px;
+  position: relative;
+}
+
+.word-dot.active {
+  border-color: var(--purple);
+  background: #f4edff;
+}
+
+.word-dot.done::after {
+  content: "⭐";
+  position: absolute;
+  right: 0;
+  top: -9px;
+  font-size: 15px;
+}
+
+.card {
+  background: white;
+  border-radius: 32px;
+  padding: 24px;
+  box-shadow: 0 8px 0 #d9cdeb66;
+}
+
+.word-card {
+  text-align: center;
+}
+
+.picture {
+  width: 180px;
+  height: 160px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #fff6dd;
+  border-radius: 40px;
+  margin: 0 auto 14px;
+  font-size: 105px;
+}
+
+.word {
+  font-size: clamp(44px, 9vw, 72px);
+  font-weight: bold;
+  margin: 0;
+  letter-spacing: 1px;
+}
+
+.syllables {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 14px 0 6px;
+}
+
+.syllable {
+  background: #eee8fc;
+  border-radius: 18px;
+  font-size: 27px;
+  padding: 9px 16px;
+}
+
+.syllable.stress {
+  background: #ffe6a0;
+  color: #a26315;
+  font-size: 34px;
+  font-weight: bold;
+}
+
+.stress-note {
+  font-size: 14px;
+  color: #8c819e;
+  margin-bottom: 18px;
+}
+
+.steps {
+  display: grid;
+  gap: 18px;
+  margin-top: 22px;
+}
+
+.step {
+  padding: 22px;
+  border-radius: 25px;
+}
+
+.step.listen {
+  background: #f0ebff;
+}
+
+.step.record {
+  background: #fff0f4;
+}
+
+.step.compare {
+  background: #eaf9f3;
+}
+
+.step.retry {
+  background: #fff6df;
+}
+
+.step h2 {
+  margin: 0 0 8px;
+  font-size: 24px;
+}
+
+.step p {
+  margin: 8px 0 15px;
+  font-size: 18px;
+  line-height: 1.5;
+}
+
+.buttons {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.btn {
+  padding: 15px 20px;
+  border-radius: 18px;
+  font-size: 18px;
+  font-weight: bold;
+  color: white;
+  min-height: 56px;
+  box-shadow: 0 4px 0 #00000010;
+}
+
+.purple {
+  background: var(--purple);
+}
+
+.pink {
+  background: var(--pink);
+}
+
+.mint {
+  background: #419f88;
+}
+
+.yellow {
+  background: #ffd76b;
+  color: #79591e;
+}
+
+.gray {
+  background: #eae6f0;
+  color: #615870;
+}
+
+.red {
+  background: #e66a7e;
+}
+
+.status {
+  min-height: 28px;
+  margin-top: 12px;
+  font-size: 17px;
+  font-weight: bold;
+}
+
+.recording {
+  color: #d64b65;
+  animation: pulse 1s infinite;
+}
+
+@keyframes pulse {
+  50% { opacity: .4; }
+}
+
+.hint {
+  background: white;
+  border: 2px dashed #e8bf60;
+  border-radius: 18px;
+  padding: 18px;
+  margin: 15px 0;
+  font-size: 20px;
+  line-height: 1.6;
+}
+
+.hint strong {
+  color: #b17b23;
+}
+
+.compare-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.audio-box {
+  padding: 16px;
+  background: white;
+  border-radius: 18px;
+  text-align: center;
+}
+
+.audio-box h3 {
+  font-size: 18px;
+  margin: 0 0 12px;
+}
+
+.audio-box button {
+  width: 100%;
+}
+
+.self-check {
+  margin-top: 18px;
+  padding: 18px;
+  border-radius: 18px;
+  background: white;
+}
+
+.check-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 18px;
+  padding: 10px 0;
+  cursor: pointer;
+}
+
+.check-option input {
+  width: 24px;
+  height: 24px;
+  accent-color: var(--mint);
+}
+
+.navigation {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 24px;
+}
+
+.navigation button {
+  flex: 1;
+}
+
+.reward {
+  text-align: center;
+  background: #fff9e4;
+  padding: 18px;
+  border-radius: 20px;
+  margin-top: 16px;
+}
+
+.reward-stars {
+  font-size: 40px;
+}
+
+.notice {
+  padding: 12px;
+  text-align: center;
+  font-size: 13px;
+  color: #766b87;
+  line-height: 1.6;
+}
+
+.error {
+  background: #fff0f0;
+  color: #a33a50;
+  padding: 12px;
+  border-radius: 12px;
+  margin-top: 12px;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.finish-card {
+  text-align: center;
+  padding: 36px 20px;
+}
+
+.finish-card h2 {
+  color: #7961be;
+  font-size: 36px;
+}
+
+.trophy {
+  font-size: 110px;
+}
+
+.finish-words {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin: 24px 0;
+}
+
+.finish-word {
+  background: #f6f0ff;
+  border-radius: 18px;
+  padding: 15px 5px;
+  font-size: 18px;
+}
+
+.finish-word span {
+  display: block;
+  font-size: 36px;
+}
+
+.confetti {
+  position: fixed;
+  top: -30px;
+  pointer-events: none;
+  z-index: 100;
+  animation: fall 1.8s linear forwards;
+}
+
+@keyframes fall {
+  to {
+    transform: translateY(110vh) rotate(360deg);
+    opacity: 0;
+  }
+}
+
+@media(max-width: 600px) {
+  .app {
+    padding: 12px;
+  }
+
+  .card {
+    padding: 16px;
+  }
+
+  .step {
+    padding: 16px;
+  }
+
+  .word-menu {
+    gap: 4px;
+  }
+
+  .word-dot {
+    font-size: 19px;
+    min-height: 44px;
+    border-radius: 10px;
+  }
+
+  .btn {
+    font-size: 16px;
+    padding: 13px;
+  }
+
+  .compare-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .buttons .btn {
+    flex: 1;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+  <header>
+    <h1>🎙️ My Little Pronunciation Studio</h1>
+    <p>Listen · Say · Check · Try again!</p>
+  </header>
+
+  <div class="progress-info">
+    <span id="wordCount">Word 1 of 9</span>
+    <span id="starCount">⭐ 0 / 9</span>
+  </div>
+
+  <div class="progress-track">
+    <div class="progress-fill" id="progressFill"></div>
+  </div>
+
+  <div class="word-menu" id="wordMenu"></div>
+
+  <main id="practicePage">
+
+    <section class="card word-card">
+
+      <div class="picture" id="picture">📷</div>
+
+      <h2 class="word" id="word">camera</h2>
+
+      <div class="syllables" id="syllables"></div>
+
+      <div class="stress-note">
+        ☀️ Make the yellow part stronger!
+      </div>
+
+      <div class="steps">
+
+        <!-- STEP 1 -->
+
+        <section class="step listen">
+
+          <h2>👂 1. Listen!</h2>
+
+          <p>Listen carefully. How does it sound?</p>
+
+          <div class="buttons">
+            <button class="btn purple" onclick="speakWord(0.9)">
+              🔊 Listen
+            </button>
+
+            <button class="btn purple" onclick="speakWord(0.65)">
+              🐢 Slow
+            </button>
+          </div>
+
+        </section>
+
+        <!-- STEP 2 -->
+
+        <section class="step record">
+
+          <h2>🎤 2. Your turn!</h2>
+
+          <p>Say the word. Let's record your voice!</p>
+
+          <div class="buttons">
+
+            <button
+              id="recordFirst"
+              class="btn pink"
+              onclick="startRecording('first')">
+              🎙️ Record
+            </button>
+
+            <button
+              id="stopFirst"
+              class="btn red"
+              onclick="stopRecording()"
+              disabled>
+              ⏹ Stop
+            </button>
+
+            <button
+              id="playFirst"
+              class="btn purple"
+              onclick="playRecording('first')"
+              disabled>
+              ▶ My voice
+            </button>
+
+          </div>
+
+          <div class="status" id="firstStatus" aria-live="polite">
+            Ready?
+          </div>
+
+        </section>
+
+        <!-- STEP 3 -->
+
+        <section class="step compare">
+
+          <h2>🎧 3. Listen and compare!</h2>
+
+          <p>Listen to both. Do they sound the same?</p>
+
+          <div class="compare-grid">
+
+            <div class="audio-box">
+              <h3>🌟 Model voice</h3>
+
+              <button
+                class="btn purple"
+                onclick="speakWord(0.85)">
+                🔊 Listen
+              </button>
+            </div>
+
+            <div class="audio-box">
+              <h3>😊 My voice</h3>
+
+              <button
+                id="compareFirst"
+                class="btn mint"
+                onclick="playRecording('first')"
+                disabled>
+                ▶ Listen
+              </button>
+            </div>
+
+          </div>
+
+          <div class="hint">
+
+            <strong>💡 Pronunciation tip</strong>
+
+            <div id="englishHint"></div>
+
+            <button
+              class="btn gray"
+              style="margin-top:12px"
+              onclick="speakHint()">
+              🔊 Hear the tip
+            </button>
+
+          </div>
+
+          <div class="self-check">
+
+            <strong>What can I do better?</strong>
+
+            <label class="check-option">
+              <input type="checkbox" id="checkSound">
+              👄 Make the right sounds.
+            </label>
+
+            <label class="check-option">
+              <input type="checkbox" id="checkStress">
+              👏 Make the strong part louder.
+            </label>
+
+            <label class="check-option">
+              <input type="checkbox" id="checkSmooth">
+              🐢 Say it smoothly.
+            </label>
+
+          </div>
+
+        </section>
+
+        <!-- STEP 4 -->
+
+        <section class="step retry">
+
+          <h2>💪 4. Try again!</h2>
+
+          <p>Listen one more time and say it again.</p>
+
+          <div class="buttons">
+
+            <button
+              class="btn purple"
+              onclick="speakWord(0.8)">
+              🔊 Listen again
+            </button>
+
+            <button
+              id="recordSecond"
+              class="btn pink"
+              onclick="startRecording('second')"
+              disabled>
+              🎙️ Try again
+            </button>
+
+            <button
+              id="stopSecond"
+              class="btn red"
+              onclick="stopRecording()"
+              disabled>
+              ⏹ Stop
+            </button>
+
+          </div>
+
+          <div class="status" id="secondStatus" aria-live="polite">
+            Record your first try first!
+          </div>
+
+          <div class="compare-grid">
+
+            <div class="audio-box">
+
+              <h3>🌱 My first try</h3>
+
+              <button
+                id="beforeButton"
+                class="btn gray"
+                onclick="playRecording('first')"
+                disabled>
+                ▶ Before
+              </button>
+
+            </div>
+
+            <div class="audio-box">
+
+              <h3>🌷 My second try</h3>
+
+              <button
+                id="afterButton"
+                class="btn mint"
+                onclick="playRecording('second')"
+                disabled>
+                ▶ After
+              </button>
+
+            </div>
+
+          </div>
+
+          <div style="margin-top:14px">
+
+            <button
+              id="compareBoth"
+              class="btn purple"
+              onclick="playBoth()"
+              disabled>
+              🎧 Compare both
+            </button>
+
+          </div>
+
+        </section>
+
+        <!-- STEP 5 -->
+
+        <section class="step compare">
+
+          <h2>⭐ 5. How did I do?</h2>
+
+          <p>Listen to your voice. Are you happy with it?</p>
+
+          <div class="buttons">
+
+            <button
+              id="finishButton"
+              class="btn mint"
+              onclick="completeWord()"
+              disabled>
+              😊 I did it!
+            </button>
+
+            <button
+              id="retryButton"
+              class="btn yellow"
+              onclick="startRecording('second')"
+              disabled>
+              💪 One more try!
+            </button>
+
+          </div>
+
+          <div class="reward hidden" id="reward">
+
+            <div class="reward-stars">⭐ ⭐ ⭐</div>
+
+            <h2>Great job!</h2>
+
+            <p>You listened, practiced, and tried again!</p>
+
+          </div>
+
+        </section>
+
+      </div>
+
+      <div id="errorMessage" class="error hidden" role="alert"></div>
+
+      <div class="navigation">
+
+        <button
+          class="btn gray"
+          id="previousButton"
+          onclick="goPrevious()">
+          ← Back
+        </button>
+
+        <button
+          class="btn purple"
+          id="nextButton"
+          onclick="goNext()">
+          Next →
+        </button>
+
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- FINISH PAGE -->
+
+  <section id="finishPage" class="card finish-card hidden">
+
+    <div class="trophy">🏆</div>
+
+    <h2>Pronunciation Superstar!</h2>
+
+    <p id="finalScore"></p>
+
+    <p>You are a wonderful English speaker!</p>
+
+    <div class="finish-words" id="finishWords"></div>
+
+    <button class="btn purple" onclick="restart()">
+      🔄 Practice again
+    </button>
+
+    <button class="btn mint" onclick="returnToPractice()">
+      🎙️ Keep practicing
+    </button>
+
+  </section>
+
+  <div class="notice">
+    Microphone permission is required for recording.<br>
+    Recordings stay in this page and are cleared when you reload.
+    Model pronunciation uses your browser's English voice.
+  </div>
+
+</div>
+
+<script>
+
+const words = [
+
+  {
+    word: "camera",
+    emoji: "📷",
+    parts: ["CAM", "er", "a"],
+    stress: 0,
+    hint: "Make CAM strong. Keep the other sounds short and soft."
+  },
+
+  {
+    word: "rocket",
+    emoji: "🚀",
+    parts: ["ROCK", "et"],
+    stress: 0,
+    hint: "Round your lips a little for R. Keep your tongue away from the roof of your mouth."
+  },
+
+  {
+    word: "banana",
+    emoji: "🍌",
+    parts: ["ba", "NA", "na"],
+    stress: 1,
+    hint: "Make the middle part strong. Clap louder on the second part."
+  },
+
+  {
+    word: "chocolate",
+    emoji: "🍫",
+    parts: ["CHOC", "late"],
+    stress: 0,
+    hint: "Say it in two beats. Make the first part strong and the last part short and soft."
+  },
+
+  {
+    word: "piano",
+    emoji: "🎹",
+    parts: ["pi", "A", "no"],
+    stress: 1,
+    hint: "Say it in three beats. Make the middle part strong."
+  },
+
+  {
+    word: "salmon",
+    emoji: "🐟",
+    parts: ["SAL", "mon"],
+    stress: 0,
+    hint: "The letter L is silent. Do not make an L sound."
+  },
+
+  {
+    word: "orange",
+    emoji: "🍊",
+    parts: ["OR", "ange"],
+    stress: 0,
+    hint: "Make the first part strong. Finish with the same sound as the beginning of jump."
+  },
+
+  {
+    word: "vitamin",
+    emoji: "💊",
+    parts: ["VI", "ta", "min"],
+    stress: 0,
+    hint: "Touch your bottom lip gently with your top teeth. Make a buzzing V sound."
+  },
+
+  {
+    word: "robot",
+    emoji: "🤖",
+    parts: ["RO", "bot"],
+    stress: 0,
+    hint: "Round your lips for R. Make the first part strong and finish with a T sound."
+  }
+
+];
+
+function newState() {
+  return words.map(() => ({
+    first: null,
+    second: null,
+    completed: false,
+    checks: [false, false, false]
+  }));
+}
+
+let states = newState();
+let currentIndex = 0;
+
+let recorder = null;
+let microphoneStream = null;
+let activeRecording = null;
+let requestingMic = false;
+let savingRecording = false;
+let recordingTimer = null;
+let recordingInterval = null;
+
+let currentAudio = null;
+let playbackVersion = 0;
+let voices = [];
+
+const $ = id => document.getElementById(id);
+
+function loadVoices() {
+  if ("speechSynthesis" in window) {
+    voices = speechSynthesis.getVoices();
+  }
+}
+
+loadVoices();
+
+if ("speechSynthesis" in window) {
+  speechSynthesis.addEventListener(
+    "voiceschanged",
+    loadVoices
+  );
+}
+
+function getEnglishVoice() {
+
+  return voices.find(v =>
+    v.lang === "en-US" &&
+    /Samantha|Google US English|Aria|Jenny/i.test(v.name)
+  )
+  || voices.find(v => v.lang === "en-US")
+  || voices.find(v => v.lang.startsWith("en"))
+  || null;
+
+}
+
+function isBusy() {
+  return Boolean(
+    activeRecording ||
+    requestingMic ||
+    savingRecording
+  );
+}
+
+function stopPlayback() {
+
+  playbackVersion++;
+
+  if ("speechSynthesis" in window) {
+    speechSynthesis.cancel();
+  }
+
+  if (currentAudio) {
+    currentAudio.pause();
+    currentAudio = null;
+  }
+
+}
+
+function speak(text, rate = 0.85) {
+
+  if (isBusy()) return;
+
+  if (!("speechSynthesis" in window)) {
+    showError("This browser does not support speech playback.");
+    return;
+  }
+
+  stopPlayback();
+
+  const speech = new SpeechSynthesisUtterance(text);
+
+  speech.lang = "en-US";
+  speech.rate = rate;
+  speech.pitch = 1;
+
+  const voice = getEnglishVoice();
+
+  if (voice) {
+    speech.voice = voice;
+  }
+
+  speech.onerror = event => {
+
+    if (
+      event.error !== "canceled" &&
+      event.error !== "interrupted"
+    ) {
+      showError("English voice is unavailable. Please check your browser's voice settings.");
+    }
+
+  };
+
+  speechSynthesis.speak(speech);
+
+}
+
+function speakWord(rate) {
+  speak(words[currentIndex].word, rate);
+}
+
+function speakHint() {
+  speak(words[currentIndex].hint, 0.85);
+}
+
+function showError(message) {
+  $("errorMessage").textContent = message;
+  $("errorMessage").classList.remove("hidden");
+}
+
+function clearError() {
+  $("errorMessage").classList.add("hidden");
+}
+
+function renderMenu() {
+
+  $("wordMenu").innerHTML = "";
+
+  words.forEach((item, index) => {
+
+    const button = document.createElement("button");
+
+    button.className = "word-dot";
+    button.textContent = item.emoji;
+    button.title = item.word;
+    button.setAttribute("aria-label", item.word);
+
+    if (index === currentIndex) {
+      button.classList.add("active");
+    }
+
+    if (states[index].completed) {
+      button.classList.add("done");
+    }
+
+    button.disabled = isBusy();
+
+    button.onclick = () => {
+
+      if (isBusy()) return;
+
+      stopPlayback();
+
+      currentIndex = index;
+
+      render();
+
+    };
+
+    $("wordMenu").appendChild(button);
+
+  });
+
+}
+
+function renderProgress() {
+
+  const completed = states.filter(
+    state => state.completed
+  ).length;
+
+  $("wordCount").textContent =
+    `Word ${currentIndex + 1} of ${words.length}`;
+
+  $("starCount").textContent =
+    `⭐ ${completed} / ${words.length}`;
+
+  $("progressFill").style.width =
+    `${completed / words.length * 100}%`;
+
+}
+
+function render() {
+
+  const item = words[currentIndex];
+  const state = states[currentIndex];
+
+  clearError();
+
+  $("picture").textContent = item.emoji;
+  $("word").textContent = item.word;
+  $("englishHint").textContent = item.hint;
+
+  $("syllables").innerHTML = "";
+
+  item.parts.forEach((part, index) => {
+
+    const span = document.createElement("span");
+
+    span.className = "syllable";
+
+    if (index === item.stress) {
+      span.classList.add("stress");
+    }
+
+    span.textContent = part;
+
+    $("syllables").appendChild(span);
+
+  });
+
+  ["checkSound", "checkStress", "checkSmooth"]
+    .forEach((id, index) => {
+
+      $(id).checked = state.checks[index];
+
+      $(id).onchange = () => {
+        states[currentIndex].checks[index] = $(id).checked;
+      };
+
+    });
+
+  $("firstStatus").textContent = state.first
+    ? "🌟 First recording is ready!"
+    : "Ready?";
+
+  $("secondStatus").textContent = state.second
+    ? "🌟 Second recording is ready!"
+    : state.first
+      ? "Let's make it even better!"
+      : "Record your first try first!";
+
+  $("firstStatus").classList.remove("recording");
+  $("secondStatus").classList.remove("recording");
+
+  $("reward").classList.toggle(
+    "hidden",
+    !state.completed
+  );
+
+  renderProgress();
+  renderMenu();
+  updateButtons();
+
+}
+
+function updateButtons() {
+
+  const state = states[currentIndex];
+  const busy = isBusy();
+
+  $("recordFirst").disabled = busy;
+
+  $("recordSecond").disabled =
+    busy || !state.first;
+
+  $("stopFirst").disabled =
+    activeRecording !== "first" || savingRecording;
+
+  $("stopSecond").disabled =
+    activeRecording !== "second" || savingRecording;
+
+  ["playFirst", "compareFirst", "beforeButton"]
+    .forEach(id => {
+      $(id).disabled = busy || !state.first;
+    });
+
+  $("afterButton").disabled =
+    busy || !state.second;
+
+  $("compareBoth").disabled =
+    busy || !state.first || !state.second;
+
+  $("finishButton").disabled =
+    busy || !state.first ||
+    !state.second || state.completed;
+
+  $("retryButton").disabled =
+    busy || !state.first;
+
+  $("previousButton").disabled =
+    busy || currentIndex === 0;
+
+  $("nextButton").disabled = busy;
+
+  $("nextButton").textContent =
+    currentIndex === words.length - 1
+    ? "Finish 🏆"
+    : "Next →";
+
+  document.querySelectorAll(".word-dot")
+    .forEach(button => {
+      button.disabled = busy;
+    });
+
+}
+
+function releaseMicrophone() {
+
+  if (microphoneStream) {
+
+    microphoneStream.getTracks().forEach(
+      track => track.stop()
+    );
+
+    microphoneStream = null;
+
+  }
+
+}
+
+async function startRecording(type) {
+
+  if (isBusy()) return;
+
+  if (type === "second" && !states[currentIndex].first) {
+    return;
+  }
+
+  clearError();
+  stopPlayback();
+
+  if (
+    !navigator.mediaDevices ||
+    !navigator.mediaDevices.getUserMedia ||
+    !window.MediaRecorder
+  ) {
+
+    showError(
+      "Recording is unavailable. Please open this app in a supported browser using localhost or HTTPS."
+    );
+
+    return;
+
+  }
+
+  requestingMic = true;
+  updateButtons();
+
+  const recordingIndex = currentIndex;
+
+  try {
+
+    microphoneStream =
+      await navigator.mediaDevices.getUserMedia({
+        audio: true
+      });
+
+    recorder = new MediaRecorder(microphoneStream);
+
+    const chunks = [];
+
+    recorder.ondataavailable = event => {
+
+      if (event.data.size > 0) {
+        chunks.push(event.data);
+      }
+
+    };
+
+    recorder.onstop = () => {
+
+      clearTimeout(recordingTimer);
+      clearInterval(recordingInterval);
+
+      const state = states[recordingIndex];
+
+      if (chunks.length > 0) {
+
+        const blob = new Blob(chunks, {
+          type: recorder.mimeType || chunks[0].type
+        });
+
+        if (state[type]) {
+          URL.revokeObjectURL(state[type]);
+        }
+
+        state[type] = URL.createObjectURL(blob);
+
+        // A new first recording starts a new comparison.
+        if (type === "first" && state.second) {
+
+          URL.revokeObjectURL(state.second);
+          state.second = null;
+
+        }
+
+        state.completed = false;
+
+      }
+
+      releaseMicrophone();
+
+      recorder = null;
+      activeRecording = null;
+      savingRecording = false;
+
+      render();
+
+      if (!chunks.length) {
+        showError("No audio was recorded. Please try again.");
+      }
+
+    };
+
+    recorder.onerror = () => {
+
+      clearTimeout(recordingTimer);
+      clearInterval(recordingInterval);
+
+      releaseMicrophone();
+
+      activeRecording = null;
+      requestingMic = false;
+      savingRecording = false;
+
+      render();
+
+      showError("Recording failed. Please try again.");
+
+    };
+
+    recorder.start();
+
+    activeRecording = type;
+    requestingMic = false;
+
+    const statusId = type === "first"
+      ? "firstStatus"
+      : "secondStatus";
+
+    let remaining = 8;
+
+    $(statusId).textContent =
+      `🔴 Recording... ${remaining}s`;
+
+    $(statusId).classList.add("recording");
+
+    recordingInterval = setInterval(() => {
+
+      remaining--;
+
+      $(statusId).textContent =
+        `🔴 Recording... ${Math.max(0, remaining)}s`;
+
+    }, 1000);
+
+    recordingTimer = setTimeout(() => {
+
+      stopRecording();
+
+    }, 8000);
+
+    updateButtons();
+
+  } catch (error) {
+
+    releaseMicrophone();
+
+    recorder = null;
+    activeRecording = null;
+    requestingMic = false;
+    savingRecording = false;
+
+    updateButtons();
+
+    showError(
+      "Please allow microphone access and try again. " +
+      "If it is blocked, check your browser's microphone permissions."
+    );
+
+  }
+
+}
+
+function stopRecording() {
+
+  if (!recorder || recorder.state !== "recording") {
+    return;
+  }
+
+  clearTimeout(recordingTimer);
+  clearInterval(recordingInterval);
+
+  savingRecording = true;
+
+  recorder.stop();
+
+  updateButtons();
+
+}
+
+function playAudio(url, onEnded) {
+
+  if (!url || isBusy()) return;
+
+  stopPlayback();
+
+  const version = playbackVersion;
+  const audio = new Audio(url);
+
+  currentAudio = audio;
+
+  audio.onended = () => {
+
+    if (version !== playbackVersion) return;
+
+    currentAudio = null;
+
+    if (onEnded) {
+      onEnded();
+    }
+
+  };
+
+  audio.onerror = () => {
+    showError("Unable to play this recording.");
+  };
+
+  audio.play().catch(() => {
+
+    showError("Tap the play button to hear your recording.");
+
+  });
+
+}
+
+function playRecording(type) {
+
+  playAudio(states[currentIndex][type]);
+
+}
+
+function playBoth() {
+
+  if (isBusy()) return;
+
+  const state = states[currentIndex];
+
+  if (!state.first || !state.second) return;
+
+  const second = state.second;
+
+  playAudio(state.first, () => {
+
+    const version = playbackVersion;
+
+    setTimeout(() => {
+
+      if (version === playbackVersion && !isBusy()) {
+        playAudio(second);
+      }
+
+    }, 700);
+
+  });
+
+}
+
+function completeWord() {
+
+  const state = states[currentIndex];
+
+  if (
+    isBusy() ||
+    !state.first ||
+    !state.second ||
+    state.completed
+  ) {
+    return;
+  }
+
+  state.completed = true;
+
+  render();
+
+  speak("Great job! You did it!", 0.9);
+
+  celebrate();
+
+}
+
+function celebrate() {
+
+  const symbols = ["⭐", "✨", "💖", "🌈"];
+
+  for (let i = 0; i < 24; i++) {
+
+    const piece = document.createElement("div");
+
+    piece.className = "confetti";
+
+    piece.textContent =
+      symbols[Math.floor(Math.random() * symbols.length)];
+
+    piece.style.left =
+      Math.random() * 100 + "vw";
+
+    piece.style.fontSize =
+      18 + Math.random() * 18 + "px";
+
+    piece.style.animationDelay =
+      Math.random() * 0.6 + "s";
+
+    document.body.appendChild(piece);
+
+    setTimeout(() => piece.remove(), 2600);
+
+  }
+
+}
+
+function goPrevious() {
+
+  if (isBusy() || currentIndex === 0) return;
+
+  stopPlayback();
+
+  currentIndex--;
+
+  render();
+
+  window.scrollTo({
+    top: 0,
+    behavior: "smooth"
+  });
+
+}
+
+function goNext() {
+
+  if (isBusy()) return;
+
+  stopPlayback();
+
+  if (currentIndex < words.length - 1) {
+
+    currentIndex++;
+
+    render();
+
+    window.scrollTo({
+      top: 0,
+      behavior: "smooth"
+    });
+
+  } else {
+
+    showFinish();
+
+  }
+
+}
+
+function showFinish() {
+
+  const completed = states.filter(
+    state => state.completed
+  ).length;
+
+  $("practicePage").classList.add("hidden");
+  $("wordMenu").classList.add("hidden");
+  $("finishPage").classList.remove("hidden");
+
+  $("finalScore").textContent =
+    `You earned ${completed} out of 9 stars!`;
+
+  $("finishWords").innerHTML = "";
+
+  words.forEach((item, index) => {
+
+    const box = document.createElement("div");
+
+    box.className = "finish-word";
+
+    const emoji = document.createElement("span");
+
+    emoji.textContent = item.emoji;
+
+    box.appendChild(emoji);
+
+    box.appendChild(document.createTextNode(
+      item.word + (states[index].completed ? " ⭐" : "")
+    ));
+
+    $("finishWords").appendChild(box);
+
+  });
+
+  window.scrollTo({
+    top: 0,
+    behavior: "smooth"
+  });
+
+  if (completed === words.length) {
+
+    celebrate();
+
+    speak(
+      "Amazing! You are a pronunciation superstar!",
+      0.85
+    );
+
+  } else {
+
+    speak(
+      "Great practice! Keep trying!",
+      0.85
+    );
+
+  }
+
+}
+
+function returnToPractice() {
+
+  stopPlayback();
+
+  const unfinished = states.findIndex(
+    state => !state.completed
+  );
+
+  currentIndex = unfinished === -1 ? 0 : unfinished;
+
+  $("finishPage").classList.add("hidden");
+  $("practicePage").classList.remove("hidden");
+  $("wordMenu").classList.remove("hidden");
+
+  render();
+
+  window.scrollTo({
+    top: 0,
+    behavior: "smooth"
+  });
+
+}
+
+function restart() {
+
+  if (isBusy()) return;
+
+  stopPlayback();
+
+  states.forEach(state => {
+
+    if (state.first) {
+      URL.revokeObjectURL(state.first);
+    }
+
+    if (state.second) {
+      URL.revokeObjectURL(state.second);
+    }
+
+  });
+
+  states = newState();
+
+  currentIndex = 0;
+
+  returnToPractice();
+
+}
+
+window.addEventListener("pagehide", () => {
+
+  stopPlayback();
+  releaseMicrophone();
+
+});
+
+render();
+
+</script>
+
+</body>
+</html>
